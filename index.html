@@ -1263,26 +1263,82 @@ Ans: C`;
       renderPapersList();
       lucide.createIcons();
     })();
+      // ==================== 5-MINUTE DEMO TIMER & HARD LOCK ====================
+      const DEMO_LIMIT_SECONDS = 5 * 60; // 5 મિનિટ
+      const DEMO_STORAGE_KEY = 'tet1_demo_start_timestamp_v2';
+      const WHATSAPP_NUMBER = '918780840386'; // 91 સાથે પૂરો નંબર (જો નંબર 10 અંકનો હોય તો)
+
+      const whatsappMessage = encodeURIComponent(
+        'નમસ્તે! મેં TET-1 ક્વિઝ પ્રેક્ટિસ એપનો ૫ મિનિટનો ડેમો જોયો છે.\n' +
+        'મારે અત્યાર સુધીના તમામ TET-1 પ્રશ્નપત્રો, જવાબો અને સમજૂતી સાથેની ફુલ એપ્લિકેશન ખરીદવી છે. કૃપા કરીને કિંમત અને આગળની વિગત જણાવશો.'
+      );
+      const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappMessage}`;
+
+      const demoDisplayEl = document.getElementById('demo-countdown-display');
+      const demoLockModalEl = document.getElementById('modal-demo-lock');
+      const btnWhatsappOrderEl = document.getElementById('btn-whatsapp-order');
+      const btnDemoBuyNowEl = document.getElementById('btn-demo-buy-now');
+
+      if (btnWhatsappOrderEl) {
+        btnWhatsappOrderEl.href = whatsappUrl;
+      }
+
+      function lockDemoApp() {
+        if (demoDisplayEl) demoDisplayEl.textContent = '00:00';
+        if (demoLockModalEl) {
+          demoLockModalEl.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+          if (window.lucide) window.lucide.createIcons();
+        }
+      }
+
+      if (btnDemoBuyNowEl) {
+        btnDemoBuyNowEl.addEventListener('click', function () {
+          if (demoLockModalEl) {
+            demoLockModalEl.classList.remove('hidden');
+            if (window.lucide) window.lucide.createIcons();
+          }
+        });
+      }
+
+      let demoStartTime = parseInt(localStorage.getItem(DEMO_STORAGE_KEY), 10);
+      if (!demoStartTime || isNaN(demoStartTime)) {
+        demoStartTime = Date.now();
+        localStorage.setItem(DEMO_STORAGE_KEY, String(demoStartTime));
+      }
+
+      // પેજ ખુલતાની સાથે જ ચેક કરો કે ૫ મિનિટ પૂરી થઈ ગઈ છે કે કેમ
+      function checkDemoStatus() {
+        const elapsedSeconds = Math.floor((Date.now() - demoStartTime) / 1000);
+        const remainingSeconds = Math.max(0, DEMO_LIMIT_SECONDS - elapsedSeconds);
+
+        const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+        const secs = String(remainingSeconds % 60).padStart(2, '0');
+
+        if (demoDisplayEl) {
+          demoDisplayEl.textContent = `${mins}:${secs}`;
+        }
+
+        if (remainingSeconds <= 0) {
+          lockDemoApp();
+          return true; // લોક થઈ ગયું છે
+        }
+        return false;
+      }
+
+      // જો પહેલેથી સમય પૂરો થઈ ગયો હોય તો તરત લોક કરો, નહીંતર દર સેકન્ડે ચેક કરો
+      if (!checkDemoStatus()) {
+        const demoInterval = setInterval(function () {
+          if (checkDemoStatus()) {
+            clearInterval(demoInterval);
+          }
+        }, 1000);
+      }
+
+    
   </script>
 
-  <!-- ==================== MODAL: DEMO EXPIRED / PURCHASE NOTICE ==================== -->
-  <div id="modal-demo-expired" class="hidden fixed inset-0 z-[100] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto fade-in">
-      <!-- Top Gradient Header -->
-      <div class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 p-5 sm:p-6 text-white text-center relative">
-        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-white/15 backdrop-blur-xs flex items-center justify-center shadow-inner">
-          <i data-lucide="lock" class="w-7 h-7 text-amber-300"></i>
-        </div>
-        <span class="inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold tracking-wide mb-2">
-          ૫ મિનિટનો ફ્રી ડેમો સમય પૂર્ણ થયો છે
-        </span>
-        <h2 class="text-xl sm:text-2xl font-extrabold leading-snug">
-          સંપૂર્ણ TET-1 ક્વિઝ એપ્લિકેશન ખરીદો!
-        </h2>
-        <p class="text-xs sm:text-sm text-indigo-100 mt-1">
-          તમારી TET-1 પરીક્ષાની શ્રેષ્ઠ અને સચોટ તૈયારી માટે આજે જ ફુલ વર્ઝન મેળવો
-        </p>
-      </div>
+ 
 
       <!-- Features & Persuasive Message Body -->
       <div class="p-5 sm:p-6 space-y-4">
